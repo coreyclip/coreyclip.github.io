@@ -68,10 +68,10 @@ class TestNewPosts(Fixture):
         self.assertIn(name, self.posts())
         post = self.read_post(name)
         self.assertIn('title: "A link worth reading"', post)
-        self.assertIn("date: 2026-12-15 07:30:00 +0800", post)
+        self.assertIn("date: 2026-12-15 07:30:00 +0000", post)
         self.assertIn("short: true", post)
         self.assertNotIn("tags", post)
-        self.assertTrue(post.endswith("---\n\nhttps://example.com\nWhy it's good.\n"), post)
+        self.assertTrue(post.endswith("---\n\n<https://example.com>\nWhy it's good.\n"), post)
         self.assertEqual(self.note.read_text(),
                          "# A link worth reading\nstatus:: published\npost:: " + name +
                          "\nhttps://example.com\nWhy it's good.\n")
@@ -124,6 +124,13 @@ class TestNewPosts(Fixture):
         name = [p for p in self.posts() if p.startswith("2026-12-15")][0]
         self.assertIn('title: "[Draft]: \\"quotes\\" & colons"', self.read_post(name))
 
+    def test_date_is_local_wall_clock_in_any_timezone(self):
+        # Written in LA in the evening: the shown date must be the LA date,
+        # whichever timezone the site builds in.
+        self.note.write_text("# LA\ntext\n")
+        self.run_script(now="2026-12-14T20:15:00-08:00")
+        self.assertIn("date: 2026-12-14 20:15:00 +0000", self.read_post("2026-12-14-LA.md"))
+
     def test_date_override(self):
         self.note.write_text("# Old one\ndate:: 2026-12-01\ntext\n")
         self.run_script()
@@ -173,7 +180,7 @@ class TestUpdates(Fixture):
         code, out, _ = self.run_script(now="2026-12-20T10:00:00+08:00")
         self.assertEqual(code, 0, out)
         post = self.read_post("2026-12-15-One.md")
-        self.assertIn("date: 2026-12-15 07:30:00 +0800", post)
+        self.assertIn("date: 2026-12-15 07:30:00 +0000", post)
         self.assertIn("post updated on: 2026-12-20\n\ncorrected", post)
         self.assertNotIn("original", post)
         self.assertIn("status:: published", self.note.read_text())

@@ -274,7 +274,10 @@ def front_matter(title: str, when: dt.datetime) -> str:
         "---\n"
         "layout: post\n"
         f"title: {json.dumps(title, ensure_ascii=False)}\n"
-        f"date: {when.strftime('%Y-%m-%d %H:%M:%S %z')}\n"
+        # Wall-clock time where Corey wrote it, labelled +0000, with the site
+        # set to UTC: the shown date is always his local date (LA or Taipei),
+        # and `future: true` keeps any post from being held back.
+        f"date: {when.strftime('%Y-%m-%d %H:%M:%S')} +0000\n"
         "published: true\n"
         "short: true\n"
         "---\n"
