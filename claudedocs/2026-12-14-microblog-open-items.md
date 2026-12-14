@@ -12,7 +12,7 @@ Source note: `~/Obsidian/projects/Personal Sites/Microblog.md`.
   Specific risk to look for: a multi-paragraph micro post whose text contains `{{` or `{%`. The script
   wraps each such line in its own `{% raw %}…{% endraw %}`, so no raw block crosses the blank line
   where Jekyll cuts the excerpt; confirm the build accepts it.
-- [ ] **First real run.** The script's 22 unit tests use temp fixtures only; it has only been run
+- [ ] **First real run.** The script's 23 unit tests use temp fixtures only; it has only been run
   against the real note in `--dry-run` (empty note). Write one test post with an image and a YouTube
   link, run it, and read the generated file before pushing. If skipped: a surprise in real vault
   content shows up on the live site.
