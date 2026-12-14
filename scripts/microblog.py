@@ -42,6 +42,7 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 EMBED = re.compile(r"!\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 MD_IMAGE = re.compile(r"!\[([^\]]*)\]\(<?([^)>\s]+)>?\)")
 WIKILINK = re.compile(r"\[\[([^\]|#]+)(?:#([^\]|]*))?(?:\|([^\]]*))?\]\]")
+LONE_URL = re.compile(r"^\s*(https?://\S+?)\s*$")
 YOUTUBE = re.compile(
     r"^\s*<?(?:https?://)?(?:www\.|m\.)?"
     r"(?:youtube\.com/(?:watch\?(?:\S*&)?v=|shorts/|embed/)|youtu\.be/)"
@@ -231,6 +232,12 @@ def convert_body(text: str, finder: ImageFinder, repo: Path, planned: dict[str, 
         yt = YOUTUBE.match(line)
         if yt:
             out.append(("liquid", f'{{% include youtube.html id="{yt.group(1)}" %}}'))
+            continue
+
+        lone = LONE_URL.match(line)
+        if lone:
+            # Kramdown doesn't autolink bare URLs; <url> makes it clickable.
+            out.append(("text", f"<{lone.group(1)}>"))
             continue
 
         def embed(m: re.Match) -> str:

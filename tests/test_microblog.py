@@ -219,6 +219,11 @@ class TestConversions(Fixture):
         post = self.read_post("2026-12-15-Song.md")
         self.assertIn('Listen:\n{% include youtube.html id="dQw4w9WgXcQ" %}\nend', post)
 
+    def test_lone_url_becomes_autolink(self):
+        self.note.write_text("# Link\nhttps://example.com/a?b=c \nWhy.\n")
+        self.run_script()
+        self.assertIn("<https://example.com/a?b=c>\nWhy.", self.read_post("2026-12-15-Link.md"))
+
     def test_inline_youtube_link_left_alone(self):
         self.note.write_text("# Song\nsee https://youtu.be/dQw4w9WgXcQ here\n")
         self.run_script()
