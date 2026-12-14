@@ -6,7 +6,7 @@ published: true
 short: true
 ---
 
-<https://www.instagram.com/reel/Df4V7x7BbzM/?utm_source=ig_web_copy_link&fqnt=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==>
+{% include youtube.html id="Lu9J9JncZ5M" %}
 
 None of the most important things in life require long sentences or paragraphs. Even the most deeply important things are conveyed with few words and simple concepts. 
 
