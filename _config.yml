@@ -54,6 +54,9 @@ baseurl: ""
 
 permalink: /:title/
 
+# Show and date posts in Taipei time (GitHub Pages builds in UTC)
+timezone: Asia/Taipei
+
 # The release of Jekyll Now that you're using
 version: v1.2.0
 

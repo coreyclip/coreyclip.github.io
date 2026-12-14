@@ -213,8 +213,9 @@ def place_image(src: Path, repo: Path, planned: dict[str, Path], warnings: list[
 def convert_body(text: str, finder: ImageFinder, repo: Path, planned: dict[str, Path],
                  warnings: list[str]) -> str:
     """Obsidian markdown -> Jekyll markdown. Corey's words are left as
-    written; only embeds, wikilinks and lone YouTube links change. Text is
-    wrapped in {% raw %} so stray Liquid can't break the site build."""
+    written; only embeds, wikilinks and lone YouTube links change. Any line
+    with {{ or {% is wrapped in {% raw %} on that line alone, so stray Liquid
+    can't break the build and no raw block spans the excerpt's blank line."""
     if "endraw" in text:
         raise Problem("the text contains 'endraw', which can't be escaped safely")
     out: list[tuple[str, str]] = []  # ("text"|"liquid", line)
@@ -253,22 +254,12 @@ def convert_body(text: str, finder: ImageFinder, repo: Path, planned: dict[str, 
         line = WIKILINK.sub(wikilink, line)
         out.append(("text", line))
 
-    chunks: list[str] = []
-    buf: list[str] = []
-
-    def flush():
-        if buf:
-            chunks.append("{% raw %}\n" + "\n".join(buf) + "\n{% endraw %}")
-            buf.clear()
-
+    result = []
     for kind, line in out:
-        if kind == "liquid":
-            flush()
-            chunks.append(line)
-        else:
-            buf.append(line)
-    flush()
-    return "\n".join(chunks) + "\n"
+        if kind == "text" and ("{{" in line or "{%" in line):
+            line = "{% raw %}" + line + "{% endraw %}"
+        result.append(line)
+    return "\n".join(result) + "\n"
 
 
 def front_matter(title: str, when: dt.datetime) -> str:
@@ -479,7 +470,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.note.read_bytes() != before:
         print("\nThe note changed while this ran (Obsidian or a sync?). Posts were written but the\n"
-              "note was not marked. Run again: existing post files are reused, not duplicated.",
+              "note was not marked. Commit the new post files, then run again: they are reused,\n"
+              "not duplicated.",
               file=sys.stderr)
         return 4
     atomic_write(args.note, edit_note(lines, sections, plan.note_edits))

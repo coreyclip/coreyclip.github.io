@@ -9,13 +9,16 @@ Source note: `~/Obsidian/projects/Personal Sites/Microblog.md`.
   `style.scss` were not built. Check with `jekyll serve`, or on the live site right after the first
   push. If skipped: a Liquid error would fail the GitHub Pages build and nothing new would deploy
   (the old site stays up, but silently stale).
+  Specific risk to look for: a multi-paragraph micro post whose text contains `{{` or `{%`. The script
+  wraps each such line in its own `{% raw %}…{% endraw %}`, so no raw block crosses the blank line
+  where Jekyll cuts the excerpt; confirm the build accepts it.
 - [ ] **First real run.** The script's 22 unit tests use temp fixtures only; it has only been run
   against the real note in `--dry-run` (empty note). Write one test post with an image and a YouTube
   link, run it, and read the generated file before pushing. If skipped: a surprise in real vault
   content shows up on the live site.
 - [ ] **Early-morning posts.** Posts carry an explicit `+0800` time in front matter so GitHub Pages
-  (which builds in UTC) doesn't treat a Taipei-morning post as future-dated and hide it. Untested on
-  the real build. If skipped: a post written before 08:00 Taipei might not appear until later.
+  (which builds in UTC) doesn't treat a Taipei-morning post as future-dated and hide it. `_config.yml` now also sets `timezone: Asia/Taipei`, so dates display in Taipei time; check an
+  existing post's date didn't shift by a day. Untested on the real build. If skipped: a post written before 08:00 Taipei might not appear until later.
 
 ## 2. Decisions deliberately not made
 - [ ] **Video files** are not copied (links/YouTube only), per the design. Revisit if short self-hosted

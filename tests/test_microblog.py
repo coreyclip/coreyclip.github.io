@@ -71,7 +71,7 @@ class TestNewPosts(Fixture):
         self.assertIn("date: 2026-12-15 07:30:00 +0800", post)
         self.assertIn("short: true", post)
         self.assertNotIn("tags", post)
-        self.assertIn("{% raw %}\nhttps://example.com\nWhy it's good.\n{% endraw %}", post)
+        self.assertTrue(post.endswith("---\n\nhttps://example.com\nWhy it's good.\n"), post)
         self.assertEqual(self.note.read_text(),
                          "# A link worth reading\nstatus:: published\npost:: " + name +
                          "\nhttps://example.com\nWhy it's good.\n")
@@ -174,7 +174,7 @@ class TestUpdates(Fixture):
         self.assertEqual(code, 0, out)
         post = self.read_post("2026-12-15-One.md")
         self.assertIn("date: 2026-12-15 07:30:00 +0800", post)
-        self.assertIn("post updated on: 2026-12-20\n\n{% raw %}\ncorrected", post)
+        self.assertIn("post updated on: 2026-12-20\n\ncorrected", post)
         self.assertNotIn("original", post)
         self.assertIn("status:: published", self.note.read_text())
 
@@ -217,7 +217,7 @@ class TestConversions(Fixture):
         self.note.write_text("# Song\nListen:\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10\nend\n")
         self.run_script()
         post = self.read_post("2026-12-15-Song.md")
-        self.assertIn('{% endraw %}\n{% include youtube.html id="dQw4w9WgXcQ" %}\n{% raw %}', post)
+        self.assertIn('Listen:\n{% include youtube.html id="dQw4w9WgXcQ" %}\nend', post)
 
     def test_inline_youtube_link_left_alone(self):
         self.note.write_text("# Song\nsee https://youtu.be/dQw4w9WgXcQ here\n")
@@ -233,8 +233,16 @@ class TestConversions(Fixture):
     def test_liquid_in_text_is_wrapped(self):
         self.note.write_text("# Templating\nUse {{date}} and {% if x %}.\n")
         self.run_script()
-        self.assertIn("{% raw %}\nUse {{date}} and {% if x %}.\n{% endraw %}",
+        self.assertIn("{% raw %}Use {{date}} and {% if x %}.{% endraw %}",
                       self.read_post("2026-12-15-Templating.md"))
+
+    def test_no_raw_block_spans_paragraphs(self):
+        # Jekyll cuts excerpts at the first blank line; an unclosed raw tag
+        # there can fail the build. Every raw must close on its own line.
+        self.note.write_text("# Two paras\nFirst {{ a }}.\n\nSecond {% b %}.\n")
+        self.run_script()
+        for line in self.read_post("2026-12-15-Two-paras.md").splitlines():
+            self.assertEqual(line.count("{% raw %}"), line.count("{% endraw %}"), line)
 
     def test_code_fence_contents_not_converted(self):
         self.note.write_text("# Code\n```\n![[market.jpg]]\n```\n")
