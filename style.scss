@@ -343,6 +343,22 @@ nav {
     }
 }
 
+// Micro posts: full text on the home page, with a date line
+.post--short {
+    > .date {
+        margin: -0.3em 0 0.8em;
+        font-size: 14px;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: $cordal;
+    }
+
+    .entry img {
+        max-width: 100%;
+        height: auto;
+    }
+}
+
 /****************************/
 /* SINGLE POST READING VIEW */
 /****************************/
