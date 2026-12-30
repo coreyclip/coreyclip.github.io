@@ -2,6 +2,7 @@
 layout: post
 title: Obsidian + Claude 
 published: true
+redirect_to: https://coreykclippinger.com/blog/obsidian-claude-note-taking-setup/
 tags: technical
 ---
 # My BASB + LLM Wiki System

@@ -2,6 +2,7 @@
 layout: post
 title: A brief rundown on my knowledge management system
 published: true
+redirect_to: https://coreykclippinger.com/blog/my-obsidian/
 tags: Technical
 ---
 

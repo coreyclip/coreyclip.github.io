@@ -2,6 +2,7 @@
 layout: post
 title: Minimally Technical Low Code Github Pages Website 
 published: true
+redirect_to: https://coreykclippinger.com/blog/lowcode-githubpages/
 tags: github tutorial technical
 ---
 # Save money use a static website generator

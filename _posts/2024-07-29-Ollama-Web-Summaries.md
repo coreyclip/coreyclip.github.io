@@ -2,6 +2,7 @@
 layout: post
 title: Summarizing Web Pages with Ollama
 published: true
+redirect_to: https://coreykclippinger.com/blog/ollama-web-summaries/
 tags: technical
 ---
 
